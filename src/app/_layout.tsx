@@ -21,27 +21,16 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
-import { useTheme } from "@/hooks/use-theme";
+import { useHeaderOptions } from "@/hooks/use-header-options";
 
 export default function RootLayout() {
-  const theme = useTheme();
+  const headerOptions = useHeaderOptions();
 
   return (
     <>
       <StatusBar style="auto" />
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: theme.background },
-          headerTintColor: theme.text,
-          headerTitleStyle: { fontWeight: "800" },
-          headerShadowVisible: false,
-          contentStyle: { backgroundColor: theme.background },
-        }}
-      >
-        <Stack.Screen
-          name="(tabs)"
-          options={{ headerShown: false, title: "Books" }}
-        />
+      <Stack screenOptions={headerOptions}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="about" options={{ title: "About" }} />
       </Stack>
     </>
