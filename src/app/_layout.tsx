@@ -1,39 +1,45 @@
-import { Link, Stack } from "expo-router";
+/*
+ * Navigator tree
+ *
+ * Root Stack                              src/app/_layout.tsx
+ * ├── (tabs)            NativeTabs        src/app/(tabs)/_layout.tsx
+ * │   ├── (books)       Stack             src/app/(tabs)/(books)/_layout.tsx
+ * │   │   ├── index     Book list         /
+ * │   │   └── book/[id] Book details      /book/1
+ * │   └── profile       Stack             src/app/(tabs)/profile/_layout.tsx
+ * │       └── index     Reading stats     /profile
+ * ├── about             About             /about
+ * ├── new-book          Add book (modal)  /new-book
+ * └── +not-found        Unknown address
+ *
+ * Inside a tab: the book list, book details and the profile. They keep
+ * the tab bar visible, and each tab remembers its own Stack.
+ * Root Stack: About, the add-book modal and not-found. They open on top
+ * of the tabs and cover the tab bar.
+ */
+
+import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
-import { useTheme } from "@/hooks/use-theme";
+import { useHeaderOptions } from "@/hooks/use-header-options";
+
+export const unstable_settings = {
+  anchor: "(tabs)",
+};
 
 export default function RootLayout() {
-  const theme = useTheme();
+  const headerOptions = useHeaderOptions();
 
   return (
     <>
       <StatusBar style="auto" />
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: theme.background },
-          headerTintColor: theme.text,
-          headerTitleStyle: { fontWeight: "800" },
-          headerShadowVisible: false,
-          contentStyle: { backgroundColor: theme.background },
-        }}
-      >
-        <Stack.Screen
-          name="index"
-          options={{
-            title: "My books",
-            headerRight: () => (
-              <Link
-                href="/about"
-                style={{ color: theme.primary, fontSize: 16 }}
-              >
-                About
-              </Link>
-            ),
-          }}
-        />
+      <Stack screenOptions={headerOptions}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="about" options={{ title: "About" }} />
-        <Stack.Screen name="book/[id]" options={{ title: "" }} />
+        <Stack.Screen
+          name="new-book"
+          options={{ title: "New book", presentation: "modal" }}
+        />
       </Stack>
     </>
   );
