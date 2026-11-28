@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   content: { gap: Spacing.sm },
   title: { fontSize: FontSize.title, fontWeight: "700" },
   text: { fontSize: FontSize.body, lineHeight: 22 },
-  cancel: { fontSize: 16 },
+  cancel: { fontSize: 16, marginRight: Spacing.lg },
   button: {
     alignItems: "center",
     paddingVertical: Spacing.md,
