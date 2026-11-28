@@ -23,6 +23,10 @@ import { StatusBar } from "expo-status-bar";
 
 import { useHeaderOptions } from "@/hooks/use-header-options";
 
+export const unstable_settings = {
+  anchor: "(tabs)",
+};
+
 export default function RootLayout() {
   const headerOptions = useHeaderOptions();
 
