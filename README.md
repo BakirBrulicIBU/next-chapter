@@ -19,7 +19,7 @@ npx expo start
 - [ ] Add and edit a book
 - [ ] Cover photo from the camera or gallery
 - [ ] Login
-- [ ] Tabs for Books and Profile
+- [x] Tabs for Books and Profile
 - [x] Sort order
 - [ ] Extras: search, reading statistics
 - [x] Light and dark theme, layout for phones and tablets
