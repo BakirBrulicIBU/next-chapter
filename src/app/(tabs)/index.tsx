@@ -18,7 +18,6 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const PADDING = Spacing.xl;
 const GAP = Spacing.md;
@@ -37,7 +36,6 @@ const emptyTitles: Record<Filter, string> = {
 };
 
 export default function Index() {
-  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const theme = useTheme();
   const router = useRouter();
@@ -184,7 +182,6 @@ export default function Index() {
       contentContainerStyle={{
         flexGrow: 1,
         padding: PADDING,
-        paddingBottom: PADDING + insets.bottom,
       }}
     />
   );
