@@ -20,6 +20,7 @@ npx expo start
 - [ ] Cover photo from the camera or gallery
 - [ ] Login
 - [x] Tabs for Books and Profile
+- [x] Add book modal (the form comes in Week 9)
 - [x] Sort order
 - [ ] Extras: search, reading statistics
 - [x] Light and dark theme, layout for phones and tablets
@@ -30,3 +31,7 @@ npx expo start
 | Light mode                                 | Dark mode                                |
 | ------------------------------------------ | ---------------------------------------- |
 | ![Home in light mode](docs/home-light.jpg) | ![Home in dark mode](docs/home-dark.jpg) |
+
+| Books tab                        | Profile tab                          |
+| -------------------------------- | ------------------------------------ |
+| ![Books tab](docs/tab-books.jpg) | ![Profile tab](docs/tab-profile.jpg) |
