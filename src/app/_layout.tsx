@@ -43,7 +43,6 @@ export default function RootLayout() {
           options={{ headerShown: false, title: "Books" }}
         />
         <Stack.Screen name="about" options={{ title: "About" }} />
-        <Stack.Screen name="book/[id]" options={{ title: "" }} />
       </Stack>
     </>
   );

@@ -24,7 +24,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
+        name="(books)/index"
         options={{
           title: "Books",
           headerTitle: "My books",
@@ -47,6 +47,7 @@ export default function TabsLayout() {
           ),
         }}
       />
+      <Tabs.Screen name="(books)/book/[id]" options={{ href: null }} />
       <Tabs.Screen
         name="profile"
         options={{
