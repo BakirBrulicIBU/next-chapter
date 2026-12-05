@@ -48,22 +48,27 @@ export default function Index() {
   const [sort, setSort] = useState<Sort>("none");
 
   useFocusEffect(
-    useCallback(() => {
-      let ignore = false;
-      fetchBooks()
-        .then((data) => {
-          if (!ignore) {
-            setBooks(data);
-            setStatus("ready");
-          }
-        })
-        .catch(() => {
-          if (!ignore) setStatus("error");
-        });
-      return () => {
-        ignore = true;
-      };
-    }, [attempt]),
+    useCallback(
+      () => {
+        let ignore = false;
+        fetchBooks()
+          .then((data) => {
+            if (!ignore) {
+              setBooks(data);
+              setStatus("ready");
+            }
+          })
+          .catch(() => {
+            if (!ignore) setStatus("error");
+          });
+        return () => {
+          ignore = true;
+        };
+      },
+      // attempt is here on purpose: "Try again" changes it to load again.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [attempt],
+    ),
   );
 
   function retry() {

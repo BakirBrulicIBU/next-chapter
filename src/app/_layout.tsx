@@ -10,11 +10,12 @@
  * │       └── index     Reading stats     /profile
  * ├── about             About             /about
  * ├── new-book          Add book (modal)  /new-book
+ * ├── edit-book/[id]    Edit book (modal) /edit-book/1
  * └── +not-found        Unknown address
  *
  * Inside a tab: the book list, book details and the profile. They keep
  * the tab bar visible, and each tab remembers its own Stack.
- * Root Stack: About, the add-book modal and not-found. They open on top
+ * Root Stack: About, the add and edit modals and not-found. They open on top
  * of the tabs and cover the tab bar.
  */
 
@@ -39,6 +40,10 @@ export default function RootLayout() {
         <Stack.Screen
           name="new-book"
           options={{ title: "New book", presentation: "modal" }}
+        />
+        <Stack.Screen
+          name="edit-book/[id]"
+          options={{ title: "Edit book", presentation: "modal" }}
         />
       </Stack>
     </>

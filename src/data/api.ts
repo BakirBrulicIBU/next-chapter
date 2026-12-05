@@ -21,3 +21,15 @@ export async function saveBook(book: Omit<Book, "id">): Promise<Book> {
   books.unshift(saved);
   return saved;
 }
+
+export async function updateBook(
+  id: string,
+  changes: Partial<Omit<Book, "id">>,
+): Promise<Book> {
+  await wait(600);
+  const index = books.findIndex((book) => book.id === id);
+  if (index === -1) throw new Error("Book not found");
+  const updated: Book = { ...books[index], ...changes };
+  books[index] = updated;
+  return updated;
+}
