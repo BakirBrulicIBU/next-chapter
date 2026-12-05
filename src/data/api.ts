@@ -8,9 +8,16 @@ export async function fetchBooks(
 ): Promise<Book[]> {
   await wait(800);
   if (options.fail) throw new Error("Could not load books");
-  return books;
+  return [...books];
 }
 
 export function getBook(id: string): Book | undefined {
   return books.find((book) => book.id === id);
+}
+
+export async function saveBook(book: Omit<Book, "id">): Promise<Book> {
+  await wait(600);
+  const saved: Book = { ...book, id: String(Date.now()) };
+  books.unshift(saved);
+  return saved;
 }

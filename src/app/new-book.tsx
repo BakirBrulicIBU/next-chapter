@@ -2,6 +2,7 @@ import { Stack, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useRef, useState } from "react";
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
@@ -16,8 +17,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import FilterChip from "@/components/FilterChip";
 import FormField from "@/components/FormField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
+import { saveBook } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
 import { statusLabels, type BookFormValues, type BookStatus } from "@/types";
+import { fromFormValues, today } from "@/utils/book-form";
 import { validateBook } from "@/utils/validate";
 
 const statuses: BookStatus[] = ["to-read", "reading", "finished"];
@@ -38,6 +41,7 @@ export default function NewBookScreen() {
   const headerHeight = useHeaderHeight();
   const [values, setValues] = useState<BookFormValues>(emptyValues);
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const errors = validateBook(values);
   const shown = submitted ? errors : {};
@@ -60,12 +64,20 @@ export default function NewBookScreen() {
     }
   }
 
-  function save() {
+  async function save() {
     setSubmitted(true);
-    if (Object.keys(errors).length > 0) {
+    if (Object.keys(errors).length > 0 || saving) {
       return;
     }
-    console.log(values);
+
+    setSaving(true);
+    await saveBook({
+      ...fromFormValues(values),
+      coverUrl: `https://picsum.photos/seed/${Date.now()}/600/400`,
+      addedAt: today(),
+      updatedAt: today(),
+    });
+    close();
   }
 
   return (
@@ -183,16 +195,22 @@ export default function NewBookScreen() {
       >
         <Pressable
           onPress={save}
+          disabled={saving}
           accessibilityRole="button"
+          accessibilityState={{ busy: saving }}
           style={({ pressed }) => [
             styles.button,
             { backgroundColor: theme.primary },
             pressed && { opacity: 0.7 },
           ]}
         >
-          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
-            Save book
-          </Text>
+          {saving ? (
+            <ActivityIndicator color={theme.onPrimary} />
+          ) : (
+            <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
+              Save book
+            </Text>
+          )}
         </Pressable>
       </View>
     </KeyboardAvoidingView>
