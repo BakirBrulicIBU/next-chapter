@@ -4,15 +4,20 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
+  View,
   type TextInputInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import FilterChip from "@/components/FilterChip";
 import FormField from "@/components/FormField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
-import type { BookFormValues } from "@/types";
+import { statusLabels, type BookFormValues, type BookStatus } from "@/types";
+
+const statuses: BookStatus[] = ["to-read", "reading", "finished"];
 
 const emptyValues: BookFormValues = {
   title: "",
@@ -104,15 +109,41 @@ export default function NewBookScreen() {
         returnKeyType="done"
       />
 
-      <FormField
-        label="Note"
-        placeholder="What did you think?"
-        multiline
-        autoCapitalize="sentences"
-        style={styles.note}
-        value={values.note}
-        onChangeText={(text) => set("note", text)}
-      />
+      <View style={styles.group}>
+        <Text style={[styles.label, { color: theme.text }]}>Status</Text>
+        <View style={styles.chips}>
+          {statuses.map((s) => (
+            <FilterChip
+              key={s}
+              label={statusLabels[s]}
+              selected={values.status === s}
+              onPress={() => set("status", s)}
+            />
+          ))}
+        </View>
+      </View>
+
+      <View style={styles.switchRow}>
+        <Text style={[styles.label, { color: theme.text }]}>Add a note</Text>
+        <Switch
+          value={values.hasNote}
+          onValueChange={(on) => set("hasNote", on)}
+          trackColor={{ true: theme.primary, false: theme.border }}
+          accessibilityLabel="Add a note"
+        />
+      </View>
+
+      {values.hasNote ? (
+        <FormField
+          label="Note"
+          placeholder="What did you think?"
+          multiline
+          autoCapitalize="sentences"
+          style={styles.note}
+          value={values.note}
+          onChangeText={(text) => set("note", text)}
+        />
+      ) : null}
 
       <Pressable
         onPress={save}
@@ -134,6 +165,14 @@ export default function NewBookScreen() {
 const styles = StyleSheet.create({
   container: { gap: Spacing.lg, padding: Spacing.lg },
   cancel: { fontSize: 16, marginRight: Spacing.lg },
+  group: { gap: Spacing.sm },
+  label: { fontSize: FontSize.body, fontWeight: "600" },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
+  switchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
   note: { minHeight: 96, textAlignVertical: "top" },
   button: {
     alignItems: "center",
