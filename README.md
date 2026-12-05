@@ -16,11 +16,11 @@ npx expo start
 - [x] List of books (mock data)
 - [x] Status filter
 - [x] Book details screen
-- [ ] Add and edit a book
+- [x] Add and edit a book
 - [ ] Cover photo from the camera or gallery
 - [ ] Login
 - [x] Tabs for Books and Profile
-- [x] Add book modal (the form comes in Week 9)
+- [x] Book form for adding and editing, with validation and keyboard handling
 - [x] Sort order
 - [ ] Extras: search, reading statistics
 - [x] Light and dark theme, layout for phones and tablets
