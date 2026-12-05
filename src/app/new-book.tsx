@@ -1,6 +1,8 @@
 import { Stack, useRouter } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { useRef, useState } from "react";
 import {
+  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -33,6 +35,7 @@ export default function NewBookScreen() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
   const [values, setValues] = useState<BookFormValues>(emptyValues);
   const [submitted, setSubmitted] = useState(false);
 
@@ -66,121 +69,138 @@ export default function NewBookScreen() {
   }
 
   return (
-    <ScrollView
-      contentContainerStyle={[
-        styles.container,
-        { paddingBottom: Spacing.lg + insets.bottom },
-      ]}
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
     >
-      <Stack.Screen
-        options={{
-          headerLeft: () => (
-            <Pressable onPress={close} accessibilityRole="button">
-              <Text style={[styles.cancel, { color: theme.primary }]}>
-                Cancel
-              </Text>
-            </Pressable>
-          ),
-        }}
-      />
-
-      <FormField
-        label="Title"
-        placeholder="Book title"
-        value={values.title}
-        onChangeText={(text) => set("title", text)}
-        error={shown.title}
-        autoCapitalize="words"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => authorRef.current?.focus()}
-      />
-
-      <FormField
-        ref={authorRef}
-        label="Author"
-        placeholder="Who wrote it?"
-        value={values.author}
-        onChangeText={(text) => set("author", text)}
-        error={shown.author}
-        autoCapitalize="words"
-        autoCorrect={false}
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => ratingRef.current?.focus()}
-      />
-
-      <FormField
-        ref={ratingRef}
-        label="Rating"
-        placeholder="0 to 5, for example 4,5"
-        value={values.rating}
-        onChangeText={(text) => set("rating", text)}
-        error={shown.rating}
-        keyboardType="decimal-pad"
-        returnKeyType="done"
-      />
-
-      <View style={styles.group}>
-        <Text style={[styles.label, { color: theme.text }]}>Status</Text>
-        <View style={styles.chips}>
-          {statuses.map((s) => (
-            <FilterChip
-              key={s}
-              label={statusLabels[s]}
-              selected={values.status === s}
-              onPress={() => set("status", s)}
-            />
-          ))}
-        </View>
-        {shown.status ? (
-          <Text style={[styles.error, { color: theme.danger }]}>
-            {shown.status}
-          </Text>
-        ) : null}
-      </View>
-
-      <View style={styles.switchRow}>
-        <Text style={[styles.label, { color: theme.text }]}>Add a note</Text>
-        <Switch
-          value={values.hasNote}
-          onValueChange={(on) => set("hasNote", on)}
-          trackColor={{ true: theme.primary, false: theme.border }}
-          accessibilityLabel="Add a note"
+      <ScrollView
+        style={styles.flex}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={styles.container}
+      >
+        <Stack.Screen
+          options={{
+            headerLeft: () => (
+              <Pressable onPress={close} accessibilityRole="button">
+                <Text style={[styles.cancel, { color: theme.primary }]}>
+                  Cancel
+                </Text>
+              </Pressable>
+            ),
+          }}
         />
-      </View>
 
-      {values.hasNote ? (
         <FormField
-          label="Note"
-          placeholder="What did you think?"
-          multiline
-          autoCapitalize="sentences"
-          style={styles.note}
-          value={values.note}
-          onChangeText={(text) => set("note", text)}
-          error={shown.note}
+          label="Title"
+          placeholder="Book title"
+          value={values.title}
+          onChangeText={(text) => set("title", text)}
+          error={shown.title}
+          autoCapitalize="words"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => authorRef.current?.focus()}
         />
-      ) : null}
 
-      <Pressable
-        onPress={save}
-        accessibilityRole="button"
-        style={({ pressed }) => [
-          styles.button,
-          { backgroundColor: theme.primary },
-          pressed && { opacity: 0.7 },
+        <FormField
+          ref={authorRef}
+          label="Author"
+          placeholder="Who wrote it?"
+          value={values.author}
+          onChangeText={(text) => set("author", text)}
+          error={shown.author}
+          autoCapitalize="words"
+          autoCorrect={false}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => ratingRef.current?.focus()}
+        />
+
+        <FormField
+          ref={ratingRef}
+          label="Rating"
+          placeholder="0 to 5, for example 4,5"
+          value={values.rating}
+          onChangeText={(text) => set("rating", text)}
+          error={shown.rating}
+          keyboardType="decimal-pad"
+          returnKeyType="done"
+        />
+
+        <View style={styles.group}>
+          <Text style={[styles.label, { color: theme.text }]}>Status</Text>
+          <View style={styles.chips}>
+            {statuses.map((s) => (
+              <FilterChip
+                key={s}
+                label={statusLabels[s]}
+                selected={values.status === s}
+                onPress={() => set("status", s)}
+              />
+            ))}
+          </View>
+          {shown.status ? (
+            <Text style={[styles.error, { color: theme.danger }]}>
+              {shown.status}
+            </Text>
+          ) : null}
+        </View>
+
+        <View style={styles.switchRow}>
+          <Text style={[styles.label, { color: theme.text }]}>Add a note</Text>
+          <Switch
+            value={values.hasNote}
+            onValueChange={(on) => set("hasNote", on)}
+            trackColor={{ true: theme.primary, false: theme.border }}
+            accessibilityLabel="Add a note"
+          />
+        </View>
+
+        {values.hasNote ? (
+          <FormField
+            label="Note"
+            placeholder="What did you think?"
+            multiline
+            autoCapitalize="sentences"
+            style={styles.note}
+            value={values.note}
+            onChangeText={(text) => set("note", text)}
+            error={shown.note}
+          />
+        ) : null}
+      </ScrollView>
+
+      <View
+        style={[
+          styles.footer,
+          {
+            paddingBottom: Spacing.lg + insets.bottom,
+            borderTopColor: theme.border,
+          },
         ]}
       >
-        <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
-          Save book
-        </Text>
-      </Pressable>
-    </ScrollView>
+        <Pressable
+          onPress={save}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.button,
+            { backgroundColor: theme.primary },
+            pressed && { opacity: 0.7 },
+          ]}
+        >
+          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
+            Save book
+          </Text>
+        </Pressable>
+      </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   container: { gap: Spacing.lg, padding: Spacing.lg },
   cancel: { fontSize: 16, marginRight: Spacing.lg },
   group: { gap: Spacing.sm },
@@ -193,9 +213,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   note: { minHeight: 96, textAlignVertical: "top" },
+  footer: {
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
   button: {
     alignItems: "center",
-    marginTop: Spacing.sm,
     paddingVertical: Spacing.md,
     borderRadius: Radius.pill,
   },
