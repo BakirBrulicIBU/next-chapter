@@ -1,14 +1,34 @@
 import { Stack, useRouter } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import FormField from "@/components/FormField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import type { BookFormValues } from "@/types";
+
+const emptyValues: BookFormValues = {
+  title: "",
+  author: "",
+  rating: "",
+  status: null,
+  hasNote: false,
+  note: "",
+};
 
 export default function NewBookScreen() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const [values, setValues] = useState<BookFormValues>(emptyValues);
+
+  function set<K extends keyof BookFormValues>(
+    key: K,
+    value: BookFormValues[K],
+  ) {
+    setValues((v) => ({ ...v, [key]: value }));
+  }
 
   function close() {
     if (router.canGoBack()) {
@@ -18,9 +38,16 @@ export default function NewBookScreen() {
     }
   }
 
+  function save() {
+    console.log(values);
+  }
+
   return (
-    <View
-      style={[styles.container, { paddingBottom: Spacing.lg + insets.bottom }]}
+    <ScrollView
+      contentContainerStyle={[
+        styles.container,
+        { paddingBottom: Spacing.lg + insets.bottom },
+      ]}
     >
       <Stack.Screen
         options={{
@@ -34,15 +61,38 @@ export default function NewBookScreen() {
         }}
       />
 
-      <View style={styles.content}>
-        <Text style={[styles.title, { color: theme.text }]}>Add a book</Text>
-        <Text style={[styles.text, { color: theme.muted }]}>
-          Here you will add a new book to your list. The form comes next week.
-        </Text>
-      </View>
+      <FormField
+        label="Title"
+        placeholder="Book title"
+        value={values.title}
+        onChangeText={(text) => set("title", text)}
+      />
+
+      <FormField
+        label="Author"
+        placeholder="Who wrote it?"
+        value={values.author}
+        onChangeText={(text) => set("author", text)}
+      />
+
+      <FormField
+        label="Rating"
+        placeholder="0 to 5, for example 4,5"
+        value={values.rating}
+        onChangeText={(text) => set("rating", text)}
+      />
+
+      <FormField
+        label="Note"
+        placeholder="What did you think?"
+        multiline
+        style={styles.note}
+        value={values.note}
+        onChangeText={(text) => set("note", text)}
+      />
 
       <Pressable
-        onPress={close}
+        onPress={save}
         accessibilityRole="button"
         style={({ pressed }) => [
           styles.button,
@@ -51,25 +101,20 @@ export default function NewBookScreen() {
         ]}
       >
         <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
-          Done
+          Save book
         </Text>
       </Pressable>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "space-between",
-    padding: Spacing.lg,
-  },
-  content: { gap: Spacing.sm },
-  title: { fontSize: FontSize.title, fontWeight: "700" },
-  text: { fontSize: FontSize.body, lineHeight: 22 },
+  container: { gap: Spacing.lg, padding: Spacing.lg },
   cancel: { fontSize: 16, marginRight: Spacing.lg },
+  note: { minHeight: 96, textAlignVertical: "top" },
   button: {
     alignItems: "center",
+    marginTop: Spacing.sm,
     paddingVertical: Spacing.md,
     borderRadius: Radius.pill,
   },
