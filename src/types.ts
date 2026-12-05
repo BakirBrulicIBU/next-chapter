@@ -12,6 +12,15 @@ export type Book = {
   updatedAt: string;
 };
 
+export type BookFormValues = {
+  title: string;
+  author: string;
+  rating: string;
+  status: BookStatus | null;
+  hasNote: boolean;
+  note: string;
+};
+
 export const statusLabels: Record<BookStatus, string> = {
   "to-read": "To read",
   reading: "Reading",

@@ -1,4 +1,11 @@
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import {
+  Link,
+  Stack,
+  useFocusEffect,
+  useLocalSearchParams,
+  useRouter,
+} from "expo-router";
+import { useCallback, useState } from "react";
 import {
   Image,
   Pressable,
@@ -21,8 +28,13 @@ export default function BookDetailsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const book = getBook(id);
+  const [book, setBook] = useState(() => getBook(id));
 
+  useFocusEffect(
+    useCallback(() => {
+      setBook(getBook(id));
+    }, [id]),
+  );
   function goBack() {
     if (router.canGoBack()) {
       router.back();
@@ -49,8 +61,19 @@ export default function BookDetailsScreen() {
         { paddingBottom: Spacing.lg + insets.bottom },
       ]}
     >
-      <Stack.Screen options={{ title: book.title }} />
-
+      <Stack.Screen
+        options={{
+          title: book.title,
+          headerRight: () => (
+            <Link
+              href={`/edit-book/${book.id}`}
+              style={{ color: theme.primary, fontSize: 16, fontWeight: "700" }}
+            >
+              Edit
+            </Link>
+          ),
+        }}
+      />
       <Image source={{ uri: book.coverUrl }} style={styles.photo} />
 
       <View>
