@@ -16,6 +16,7 @@ import FormField from "@/components/FormField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { statusLabels, type BookFormValues, type BookStatus } from "@/types";
+import { validateBook } from "@/utils/validate";
 
 const statuses: BookStatus[] = ["to-read", "reading", "finished"];
 
@@ -33,6 +34,10 @@ export default function NewBookScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [values, setValues] = useState<BookFormValues>(emptyValues);
+  const [submitted, setSubmitted] = useState(false);
+
+  const errors = validateBook(values);
+  const shown = submitted ? errors : {};
 
   const authorRef = useRef<TextInputInstance>(null);
   const ratingRef = useRef<TextInputInstance>(null);
@@ -53,6 +58,10 @@ export default function NewBookScreen() {
   }
 
   function save() {
+    setSubmitted(true);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
     console.log(values);
   }
 
@@ -80,6 +89,7 @@ export default function NewBookScreen() {
         placeholder="Book title"
         value={values.title}
         onChangeText={(text) => set("title", text)}
+        error={shown.title}
         autoCapitalize="words"
         returnKeyType="next"
         submitBehavior="submit"
@@ -92,6 +102,7 @@ export default function NewBookScreen() {
         placeholder="Who wrote it?"
         value={values.author}
         onChangeText={(text) => set("author", text)}
+        error={shown.author}
         autoCapitalize="words"
         autoCorrect={false}
         returnKeyType="next"
@@ -105,6 +116,7 @@ export default function NewBookScreen() {
         placeholder="0 to 5, for example 4,5"
         value={values.rating}
         onChangeText={(text) => set("rating", text)}
+        error={shown.rating}
         keyboardType="decimal-pad"
         returnKeyType="done"
       />
@@ -121,6 +133,11 @@ export default function NewBookScreen() {
             />
           ))}
         </View>
+        {shown.status ? (
+          <Text style={[styles.error, { color: theme.danger }]}>
+            {shown.status}
+          </Text>
+        ) : null}
       </View>
 
       <View style={styles.switchRow}>
@@ -142,6 +159,7 @@ export default function NewBookScreen() {
           style={styles.note}
           value={values.note}
           onChangeText={(text) => set("note", text)}
+          error={shown.note}
         />
       ) : null}
 
@@ -167,6 +185,7 @@ const styles = StyleSheet.create({
   cancel: { fontSize: 16, marginRight: Spacing.lg },
   group: { gap: Spacing.sm },
   label: { fontSize: FontSize.body, fontWeight: "600" },
+  error: { fontSize: FontSize.small },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
   switchRow: {
     flexDirection: "row",
