@@ -9,6 +9,7 @@ type BooksState = {
   books: Book[];
   status: LoadStatus;
   load: () => Promise<void>;
+  refresh: () => Promise<void>;
 };
 
 export const useBooksStore = create<BooksState>()((set, get) => ({
@@ -25,5 +26,12 @@ export const useBooksStore = create<BooksState>()((set, get) => ({
     } catch {
       set({ status: "error" });
     }
+  },
+
+  refresh: async () => {
+    try {
+      const books = await fetchBooks();
+      set({ books, status: "ready" });
+    } catch {}
   },
 }));

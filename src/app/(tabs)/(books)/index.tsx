@@ -3,11 +3,11 @@ import EmptyState from "@/components/EmptyState";
 import FilterChip from "@/components/FilterChip";
 import SummaryRow from "@/components/SummaryRow";
 import { FontSize, Spacing } from "@/constants/theme";
-import { fetchBooks } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
+import { useBooksStore } from "@/store/books-store";
 import { statusLabels, type Book, type BookStatus } from "@/types";
-import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useRouter } from "expo-router";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -22,7 +22,6 @@ import {
 const PADDING = Spacing.xl;
 const GAP = Spacing.md;
 
-type Status = "loading" | "error" | "ready";
 type Filter = "all" | BookStatus;
 type Sort = "none" | "newest" | "rating";
 
@@ -40,46 +39,19 @@ export default function Index() {
   const theme = useTheme();
   const router = useRouter();
 
-  const [books, setBooks] = useState<Book[]>([]);
-  const [status, setStatus] = useState<Status>("loading");
-  const [attempt, setAttempt] = useState(0);
+  const books = useBooksStore((s) => s.books);
+  const status = useBooksStore((s) => s.status);
+  const load = useBooksStore((s) => s.load);
+  const refreshBooks = useBooksStore((s) => s.refresh);
+
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("none");
 
-  useFocusEffect(
-    useCallback(
-      () => {
-        let ignore = false;
-        fetchBooks()
-          .then((data) => {
-            if (!ignore) {
-              setBooks(data);
-              setStatus("ready");
-            }
-          })
-          .catch(() => {
-            if (!ignore) setStatus("error");
-          });
-        return () => {
-          ignore = true;
-        };
-      },
-      // attempt is here on purpose: "Try again" changes it to load again.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [attempt],
-    ),
-  );
-
-  function retry() {
-    setStatus("loading");
-    setAttempt((a) => a + 1);
-  }
-
   async function refresh() {
     setRefreshing(true);
     try {
-      setBooks(await fetchBooks());
+      await refreshBooks();
     } finally {
       setRefreshing(false);
     }
@@ -88,11 +60,7 @@ export default function Index() {
   function confirmDelete(book: Book) {
     Alert.alert("Delete book?", `"${book.title}" will be removed.`, [
       { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete",
-        style: "destructive",
-        onPress: () => setBooks((list) => list.filter((b) => b.id !== book.id)),
-      },
+      { text: "Delete", style: "destructive" },
     ]);
   }
 
@@ -111,7 +79,7 @@ export default function Index() {
         ? [...visible].sort((a, b) => b.rating - a.rating)
         : visible;
 
-  if (status === "loading") {
+  if (status === "idle" || status === "loading") {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={theme.primary} />
@@ -125,7 +93,7 @@ export default function Index() {
         <Text style={[styles.error, { color: theme.text }]}>
           Could not load books
         </Text>
-        <Button title="Try again" onPress={retry} color={theme.primary} />
+        <Button title="Try again" onPress={load} color={theme.primary} />
       </View>
     );
   }
