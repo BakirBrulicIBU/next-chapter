@@ -18,6 +18,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { useShallow } from "zustand/react/shallow";
 
 const PADDING = Spacing.xl;
 const GAP = Spacing.md;
@@ -39,8 +40,9 @@ export default function Index() {
   const theme = useTheme();
   const router = useRouter();
 
-  const books = useBooksStore((s) => s.books);
-  const status = useBooksStore((s) => s.status);
+  const { books, status } = useBooksStore(
+    useShallow((s) => ({ books: s.books, status: s.status })),
+  );
   const load = useBooksStore((s) => s.load);
   const refreshBooks = useBooksStore((s) => s.refresh);
   const deleteBook = useBooksStore((s) => s.deleteBook);
