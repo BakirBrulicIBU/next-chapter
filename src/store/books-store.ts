@@ -57,3 +57,7 @@ export const useBooksStore = create<BooksState>()((set, get) => ({
     set((s) => ({ books: s.books.filter((b) => b.id !== id) }));
   },
 }));
+
+export function useBook(id: string) {
+  return useBooksStore((s) => s.books.find((b) => b.id === id));
+}
