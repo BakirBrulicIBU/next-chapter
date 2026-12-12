@@ -43,6 +43,7 @@ export default function Index() {
   const status = useBooksStore((s) => s.status);
   const load = useBooksStore((s) => s.load);
   const refreshBooks = useBooksStore((s) => s.refresh);
+  const deleteBook = useBooksStore((s) => s.deleteBook);
 
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
@@ -60,7 +61,11 @@ export default function Index() {
   function confirmDelete(book: Book) {
     Alert.alert("Delete book?", `"${book.title}" will be removed.`, [
       { text: "Cancel", style: "cancel" },
-      { text: "Delete", style: "destructive" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => deleteBook(book.id),
+      },
     ]);
   }
 

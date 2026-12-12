@@ -1,11 +1,13 @@
 import BookForm from "@/components/BookForm";
-import { saveBook } from "@/data/api";
+import { useBooksStore } from "@/store/books-store";
 import type { BookFormValues } from "@/types";
 import { emptyFormValues, fromFormValues, today } from "@/utils/book-form";
 
 export default function NewBookScreen() {
+  const addBook = useBooksStore((s) => s.addBook);
+
   async function create(values: BookFormValues) {
-    await saveBook({
+    await addBook({
       ...fromFormValues(values),
       coverUrl: `https://picsum.photos/seed/${Date.now()}/600/400`,
       addedAt: today(),
