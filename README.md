@@ -25,6 +25,7 @@ npx expo start
 - [ ] Extras: search, reading statistics
 - [x] Light and dark theme, layout for phones and tablets
 - [x] Loading and error states, pull to refresh, long press to delete
+- [x] Global store with Zustand: every screen reads the same books, and changes show everywhere at once
 
 ## Form plan
 
