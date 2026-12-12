@@ -1,19 +1,48 @@
 import { Link } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
+import EmptyState from "@/components/EmptyState";
+import LoadingView from "@/components/LoadingView";
 import Stars from "@/components/Stars";
 import SummaryRow from "@/components/SummaryRow";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { books } from "@/data/books";
 import { useTheme } from "@/hooks/use-theme";
-import type { Book } from "@/types";
+import { useBooksStore } from "@/store/books-store";
 
 export default function ProfileScreen() {
   const theme = useTheme();
+  const books = useBooksStore((s) => s.books);
+  const status = useBooksStore((s) => s.status);
 
-  const topRated: Book | undefined = [...books].sort(
-    (a, b) => b.rating - a.rating,
-  )[0];
+  if (status === "error") {
+    return (
+      <EmptyState
+        title="Could not load books"
+        message="Go to the Books tab and tap Try again."
+      />
+    );
+  }
+
+  if (status !== "ready") {
+    return <LoadingView />;
+  }
+
+  if (books.length === 0) {
+    return (
+      <EmptyState
+        title="No books yet"
+        message="Add a book on the Books tab to see your reading stats."
+      />
+    );
+  }
+
+  const totalRating = books.reduce((sum, b) => sum + b.rating, 0);
+  const averageRating = totalRating / books.length;
+  const topRated = books.reduce((best, b) =>
+    b.rating > best.rating ? b : best,
+  );
+
+  const cardColors = { backgroundColor: theme.card, borderColor: theme.border };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -31,29 +60,31 @@ export default function ProfileScreen() {
 
       <SummaryRow books={books} />
 
-      {topRated && (
-        <View
-          style={[
-            styles.card,
-            { backgroundColor: theme.card, borderColor: theme.border },
-          ]}
+      <View style={[styles.card, cardColors]}>
+        <Text style={[styles.label, { color: theme.muted }]}>
+          Average rating
+        </Text>
+        <Text style={[styles.title, { color: theme.text }]}>
+          {averageRating.toFixed(1)} / 5
+        </Text>
+      </View>
+
+      <View style={[styles.card, cardColors]}>
+        <Text style={[styles.label, { color: theme.muted }]}>Top rated</Text>
+        <Text style={[styles.title, { color: theme.text }]}>
+          {topRated.title}
+        </Text>
+        <Text style={[styles.muted, { color: theme.muted }]}>
+          {topRated.author}
+        </Text>
+        <Stars rating={topRated.rating} />
+        <Link
+          href={`/book/${topRated.id}`}
+          style={[styles.link, { color: theme.primary }]}
         >
-          <Text style={[styles.label, { color: theme.muted }]}>Top rated</Text>
-          <Text style={[styles.title, { color: theme.text }]}>
-            {topRated.title}
-          </Text>
-          <Text style={[styles.muted, { color: theme.muted }]}>
-            {topRated.author}
-          </Text>
-          <Stars rating={topRated.rating} />
-          <Link
-            href={`/book/${topRated.id}`}
-            style={[styles.link, { color: theme.primary }]}
-          >
-            Open book
-          </Link>
-        </View>
-      )}
+          Open book
+        </Link>
+      </View>
     </ScrollView>
   );
 }

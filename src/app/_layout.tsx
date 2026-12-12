@@ -21,8 +21,10 @@
 
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
 
 import { useHeaderOptions } from "@/hooks/use-header-options";
+import { useBooksStore } from "@/store/books-store";
 
 export const unstable_settings = {
   anchor: "(tabs)",
@@ -30,7 +32,11 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const headerOptions = useHeaderOptions();
+  const load = useBooksStore((s) => s.load);
 
+  useEffect(() => {
+    load();
+  }, [load]);
   return (
     <>
       <StatusBar style="auto" />

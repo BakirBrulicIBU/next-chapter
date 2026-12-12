@@ -1,11 +1,4 @@
-import {
-  Link,
-  Stack,
-  useFocusEffect,
-  useLocalSearchParams,
-  useRouter,
-} from "expo-router";
-import { useCallback, useState } from "react";
+import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import {
   Image,
   Pressable,
@@ -17,9 +10,10 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import EmptyState from "@/components/EmptyState";
+import LoadingView from "@/components/LoadingView";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { getBook } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
+import { useBook, useBooksStore } from "@/store/books-store";
 import { statusLabels } from "@/types";
 import { formatDate } from "@/utils/format";
 
@@ -28,19 +22,19 @@ export default function BookDetailsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [book, setBook] = useState(() => getBook(id));
+  const book = useBook(id);
+  const status = useBooksStore((s) => s.status);
 
-  useFocusEffect(
-    useCallback(() => {
-      setBook(getBook(id));
-    }, [id]),
-  );
   function goBack() {
     if (router.canGoBack()) {
       router.back();
     } else {
       router.replace("/");
     }
+  }
+
+  if (status !== "ready") {
+    return <LoadingView />;
   }
 
   if (!book) {
@@ -51,7 +45,6 @@ export default function BookDetailsScreen() {
       />
     );
   }
-
   const boxColors = { backgroundColor: theme.card, borderColor: theme.border };
 
   return (
