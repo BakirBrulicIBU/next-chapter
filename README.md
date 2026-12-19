@@ -57,6 +57,24 @@ Every piece of state in the app, and whether it stays inside one screen (local) 
 | `submitted`  | `BookForm`                | Whether Save was pressed, so errors are shown   | Add book or Edit book                                  | Local                                           |
 | `saving`     | `BookForm`                | Whether the save is still running               | Add book or Edit book                                  | Local                                           |
 
+## Saved on the device
+
+The books store is saved on the device with Zustand's `persist` and AsyncStorage, under the key `next-chapter-books`. Only data the user created or chose is saved; everything that can be worked out again or only matters for a moment is not.
+
+| State                        | Saved?  | Why                                                                                     |
+| ---------------------------- | ------- | --------------------------------------------------------------------------------------- |
+| `books`                      | **Yes** | The user's own data: every book they added, with its status, rating and note            |
+| `hydrated`                   | No      | A loading flag: it must start as `false` on every start, until the saved books are read |
+| `status`                     | No      | Removed: there is no server to load from, `hydrated` replaces it                        |
+| `refreshing`                 | No      | A loading flag, and pull to refresh is removed with the fake server                     |
+| `filter`                     | No      | Only for the Books list; it starts at "All" every time                                  |
+| `sort`                       | No      | Only for the Books list; it starts unsorted every time                                  |
+| Filtered and sorted list     | No      | Derived: worked out from `books`, `filter` and `sort` on every render                   |
+| Profile totals               | No      | Derived: counted from `books`, so they always match the saved books                     |
+| `values`                     | No      | Only for one form, and thrown away when the form closes                                 |
+| `submitted`, `saving`        | No      | Flags that only matter while one form is open                                           |
+| Store actions (`addBook`...) | No      | Functions, not data: they come from the code on every start                             |
+
 ## Selectors
 
 A selector like `(s) => ({ books: s.books, status: s.status })` creates a new object every time it runs, so Zustand sees a "changed" value on every check, re-renders, gets yet another new object and loops until React stops with "Maximum update depth exceeded"; `useShallow` compares the object's fields one by one, so the screen only re-renders when `books` or `status` really change.
