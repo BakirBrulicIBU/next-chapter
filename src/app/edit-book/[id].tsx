@@ -14,7 +14,7 @@ export default function EditBookScreen() {
   const updateBook = useBooksStore((s) => s.updateBook);
 
   async function update(values: BookFormValues) {
-    await updateBook(id, { ...fromFormValues(values), updatedAt: today() });
+    updateBook(id, { ...fromFormValues(values), updatedAt: today() });
   }
 
   if (status !== "ready") {
