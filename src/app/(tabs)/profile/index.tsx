@@ -12,18 +12,9 @@ import { useBooksStore } from "@/store/books-store";
 export default function ProfileScreen() {
   const theme = useTheme();
   const books = useBooksStore((s) => s.books);
-  const status = useBooksStore((s) => s.status);
+  const hydrated = useBooksStore((s) => s.hydrated);
 
-  if (status === "error") {
-    return (
-      <EmptyState
-        title="Could not load books"
-        message="Go to the Books tab and tap Try again."
-      />
-    );
-  }
-
-  if (status !== "ready") {
+  if (!hydrated) {
     return <LoadingView />;
   }
 

@@ -38,8 +38,8 @@ export default function Index() {
   const theme = useTheme();
   const router = useRouter();
 
-  const { books, status } = useBooksStore(
-    useShallow((s) => ({ books: s.books, status: s.status })),
+  const { books, hydrated } = useBooksStore(
+    useShallow((s) => ({ books: s.books, hydrated: s.hydrated })),
   );
   const deleteBook = useBooksStore((s) => s.deleteBook);
 
@@ -72,7 +72,7 @@ export default function Index() {
         ? [...visible].sort((a, b) => b.rating - a.rating)
         : visible;
 
-  if (status === "idle" || status === "loading") {
+  if (!hydrated) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={theme.primary} />
