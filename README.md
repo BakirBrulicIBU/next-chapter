@@ -24,8 +24,9 @@ npx expo start
 - [x] Sort order
 - [ ] Extras: search, reading statistics
 - [x] Light and dark theme, layout for phones and tablets
-- [x] Loading and error states, pull to refresh, long press to delete
+- [x] Loading spinner while the saved books are read, long press to delete
 - [x] Global store with Zustand: every screen reads the same books, and changes show everywhere at once
+- [x] Data saved on the device: books are kept with Zustand persist and AsyncStorage and survive a restart, with a reset button on the About screen
 
 ## Form plan
 
