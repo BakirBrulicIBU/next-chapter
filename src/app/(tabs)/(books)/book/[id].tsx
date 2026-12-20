@@ -23,7 +23,7 @@ export default function BookDetailsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const book = useBook(id);
-  const status = useBooksStore((s) => s.status);
+  const hydrated = useBooksStore((s) => s.hydrated);
 
   function goBack() {
     if (router.canGoBack()) {
@@ -33,7 +33,7 @@ export default function BookDetailsScreen() {
     }
   }
 
-  if (status !== "ready") {
+  if (!hydrated) {
     return <LoadingView />;
   }
 

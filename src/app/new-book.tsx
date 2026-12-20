@@ -7,7 +7,7 @@ export default function NewBookScreen() {
   const addBook = useBooksStore((s) => s.addBook);
 
   async function create(values: BookFormValues) {
-    await addBook({
+    addBook({
       ...fromFormValues(values),
       coverUrl: `https://picsum.photos/seed/${Date.now()}/600/400`,
       addedAt: today(),

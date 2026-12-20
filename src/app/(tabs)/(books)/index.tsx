@@ -2,7 +2,7 @@ import BookCard from "@/components/BookCard";
 import EmptyState from "@/components/EmptyState";
 import FilterChip from "@/components/FilterChip";
 import SummaryRow from "@/components/SummaryRow";
-import { FontSize, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useBooksStore } from "@/store/books-store";
 import { statusLabels, type Book, type BookStatus } from "@/types";
@@ -11,10 +11,8 @@ import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Button,
   FlatList,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -40,25 +38,13 @@ export default function Index() {
   const theme = useTheme();
   const router = useRouter();
 
-  const { books, status } = useBooksStore(
-    useShallow((s) => ({ books: s.books, status: s.status })),
+  const { books, hydrated } = useBooksStore(
+    useShallow((s) => ({ books: s.books, hydrated: s.hydrated })),
   );
-  const load = useBooksStore((s) => s.load);
-  const refreshBooks = useBooksStore((s) => s.refresh);
   const deleteBook = useBooksStore((s) => s.deleteBook);
 
-  const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("none");
-
-  async function refresh() {
-    setRefreshing(true);
-    try {
-      await refreshBooks();
-    } finally {
-      setRefreshing(false);
-    }
-  }
 
   function confirmDelete(book: Book) {
     Alert.alert("Delete book?", `"${book.title}" will be removed.`, [
@@ -86,21 +72,10 @@ export default function Index() {
         ? [...visible].sort((a, b) => b.rating - a.rating)
         : visible;
 
-  if (status === "idle" || status === "loading") {
+  if (!hydrated) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={theme.primary} />
-      </View>
-    );
-  }
-
-  if (status === "error") {
-    return (
-      <View style={styles.center}>
-        <Text style={[styles.error, { color: theme.text }]}>
-          Could not load books
-        </Text>
-        <Button title="Try again" onPress={load} color={theme.primary} />
       </View>
     );
   }
@@ -159,8 +134,6 @@ export default function Index() {
         />
       }
       ItemSeparatorComponent={() => <View style={{ height: GAP }} />}
-      refreshing={refreshing}
-      onRefresh={refresh}
       contentContainerStyle={{
         flexGrow: 1,
         padding: PADDING,
@@ -177,7 +150,6 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     padding: PADDING,
   },
-  error: { fontSize: FontSize.title, fontWeight: "600" },
   header: { gap: Spacing.lg },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
 });

@@ -10,14 +10,14 @@ import { fromFormValues, toFormValues, today } from "@/utils/book-form";
 export default function EditBookScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const book = useBook(id);
-  const status = useBooksStore((s) => s.status);
+  const hydrated = useBooksStore((s) => s.hydrated);
   const updateBook = useBooksStore((s) => s.updateBook);
 
   async function update(values: BookFormValues) {
-    await updateBook(id, { ...fromFormValues(values), updatedAt: today() });
+    updateBook(id, { ...fromFormValues(values), updatedAt: today() });
   }
 
-  if (status !== "ready") {
+  if (!hydrated) {
     return <LoadingView />;
   }
 
