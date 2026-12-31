@@ -22,6 +22,7 @@ import FormField from "@/components/FormField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { statusLabels, type BookFormValues, type BookStatus } from "@/types";
+import { vibrateError, vibrateSuccess } from "@/utils/haptics";
 import { savePhoto } from "@/utils/photos";
 import { validateBook } from "@/utils/validate";
 
@@ -68,8 +69,13 @@ export default function BookForm({
   }
 
   async function save() {
+    if (saving) {
+      return;
+    }
+
     setSubmitted(true);
-    if (Object.keys(errors).length > 0 || saving) {
+    if (Object.keys(errors).length > 0) {
+      vibrateError();
       return;
     }
 
@@ -88,6 +94,7 @@ export default function BookForm({
     }
 
     await onSubmit({ ...values, photoUri });
+    vibrateSuccess();
     close();
   }
 
