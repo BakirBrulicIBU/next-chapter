@@ -24,6 +24,7 @@ export function fromFormValues(values: BookFormValues) {
     rating: parseNumber(values.rating),
     status: values.status ?? "to-read",
     note: values.hasNote ? values.note.trim() : undefined,
+    photoUri: values.photoUri,
   };
 }
 
@@ -35,5 +36,6 @@ export function toFormValues(book: Book): BookFormValues {
     status: book.status,
     hasNote: Boolean(book.note),
     note: book.note ?? "",
+    photoUri: book.photoUri,
   };
 }

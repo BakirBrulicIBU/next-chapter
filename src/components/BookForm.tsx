@@ -3,6 +3,7 @@ import { useHeaderHeight } from "expo-router/react-navigation";
 import { useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -15,11 +16,14 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import CoverPhotoField from "@/components/CoverPhotoField";
 import FilterChip from "@/components/FilterChip";
 import FormField from "@/components/FormField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { statusLabels, type BookFormValues, type BookStatus } from "@/types";
+import { vibrateError, vibrateSuccess } from "@/utils/haptics";
+import { savePhoto } from "@/utils/photos";
 import { validateBook } from "@/utils/validate";
 
 const statuses: BookStatus[] = ["to-read", "reading", "finished"];
@@ -65,13 +69,32 @@ export default function BookForm({
   }
 
   async function save() {
+    if (saving) {
+      return;
+    }
+
     setSubmitted(true);
-    if (Object.keys(errors).length > 0 || saving) {
+    if (Object.keys(errors).length > 0) {
+      vibrateError();
       return;
     }
 
     setSaving(true);
-    await onSubmit(values);
+    let photoUri = values.photoUri;
+    if (photoUri) {
+      try {
+        photoUri = await savePhoto(photoUri);
+      } catch {
+        photoUri = initialValues.photoUri;
+        Alert.alert(
+          "Photo not saved",
+          "The book was saved without the new photo.",
+        );
+      }
+    }
+
+    await onSubmit({ ...values, photoUri });
+    vibrateSuccess();
     close();
   }
 
@@ -97,6 +120,11 @@ export default function BookForm({
               </Pressable>
             ),
           }}
+        />
+
+        <CoverPhotoField
+          uri={values.photoUri}
+          onChange={(uri) => set("photoUri", uri)}
         />
 
         <FormField

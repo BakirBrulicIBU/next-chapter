@@ -17,7 +17,7 @@ npx expo start
 - [x] Status filter
 - [x] Book details screen
 - [x] Add and edit a book
-- [ ] Cover photo from the camera or gallery
+- [x] Cover photo from the camera or gallery, with the camera permission asked on tap, a refusal handled, and the photo saved on the device
 - [ ] Login
 - [x] Tabs for Books and Profile
 - [x] Book form for adding and editing, with validation and keyboard handling
@@ -27,10 +27,11 @@ npx expo start
 - [x] Loading spinner while the saved books are read, long press to delete
 - [x] Global store with Zustand: every screen reads the same books, and changes show everywhere at once
 - [x] Data saved on the device: books are kept with Zustand persist and AsyncStorage and survive a restart, with a reset button on the About screen
+- [x] Haptic feedback: the phone vibrates when a book is saved or the form has errors
 
 ## Form plan
 
-The add and edit form for a book. The id, the date added and the date updated are filled in by the app, and the cover photo comes later with the camera, so they are not in the form.
+The add and edit form for a book. The id, the date added and the date updated are filled in by the app, so they are not in the form. The cover photo is optional and has no rule; it is described under "Device feature".
 
 | Field      | Input                                       | Keyboard                          | Rule                                                      |
 | ---------- | ------------------------------------------- | --------------------------------- | --------------------------------------------------------- |
@@ -64,7 +65,7 @@ The books store is saved on the device with Zustand's `persist` and AsyncStorage
 
 | State                        | Saved?  | Why                                                                                     |
 | ---------------------------- | ------- | --------------------------------------------------------------------------------------- |
-| `books`                      | **Yes** | The user's own data: every book they added, with its status, rating and note            |
+| `books`                      | **Yes** | The user's own data: every book they added, with its status, rating, note and photo     |
 | `hydrated`                   | No      | A loading flag: it must start as `false` on every start, until the saved books are read |
 | `status`                     | No      | Removed: there is no server to load from, `hydrated` replaces it                        |
 | `refreshing`                 | No      | A loading flag, and pull to refresh is removed with the fake server                     |
@@ -75,6 +76,19 @@ The books store is saved on the device with Zustand's `persist` and AsyncStorage
 | `values`                     | No      | Only for one form, and thrown away when the form closes                                 |
 | `submitted`, `saving`        | No      | Flags that only matter while one form is open                                           |
 | Store actions (`addBook`...) | No      | Functions, not data: they come from the code on every start                             |
+
+## Device feature
+
+**Feature:** a cover photo for each book, with `expo-image-picker`.
+
+**What the user does with it:** in the add and edit book form, the user taps "Camera" to take a picture of the book, or "Gallery" to choose a picture they already have. The photo is then shown on the book's card and on its details screen. It is optional, so a book can be saved without it.
+
+| Button  | Permission | Why                                                                                                       |
+| ------- | ---------- | --------------------------------------------------------------------------------------------------------- |
+| Camera  | Camera     | The app opens the camera, so the user has to allow it first. The app asks only when the button is tapped. |
+| Gallery | None       | The system's photo picker gives the app only the one photo the user chose, not the whole library.         |
+
+If the user refuses the camera, the form shows a short message and everything else still works. When the system no longer asks, the app offers to open the phone's settings.
 
 ## Selectors
 
