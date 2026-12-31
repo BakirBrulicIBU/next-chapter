@@ -76,6 +76,19 @@ The books store is saved on the device with Zustand's `persist` and AsyncStorage
 | `submitted`, `saving`        | No      | Flags that only matter while one form is open                                           |
 | Store actions (`addBook`...) | No      | Functions, not data: they come from the code on every start                             |
 
+## Device feature
+
+**Feature:** a cover photo for each book, with `expo-image-picker`.
+
+**What the user does with it:** in the add and edit book form, the user taps "Camera" to take a picture of the book, or "Gallery" to choose a picture they already have. The photo is then shown on the book's card and on its details screen. It is optional, so a book can be saved without it.
+
+| Button  | Permission | Why                                                                                                       |
+| ------- | ---------- | --------------------------------------------------------------------------------------------------------- |
+| Camera  | Camera     | The app opens the camera, so the user has to allow it first. The app asks only when the button is tapped. |
+| Gallery | None       | The system's photo picker gives the app only the one photo the user chose, not the whole library.         |
+
+If the user refuses the camera, the form shows a short message and everything else still works. When the system no longer asks, the app offers to open the phone's settings.
+
 ## Selectors
 
 A selector like `(s) => ({ books: s.books, status: s.status })` creates a new object every time it runs, so Zustand sees a "changed" value on every check, re-renders, gets yet another new object and loops until React stops with "Maximum update depth exceeded"; `useShallow` compares the object's fields one by one, so the screen only re-renders when `books` or `status` really change.
