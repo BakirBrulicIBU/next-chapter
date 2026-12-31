@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import CoverPhotoField from "@/components/CoverPhotoField";
 import FilterChip from "@/components/FilterChip";
 import FormField from "@/components/FormField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
@@ -98,6 +99,8 @@ export default function BookForm({
             ),
           }}
         />
+
+        <CoverPhotoField />
 
         <FormField
           label="Title"
