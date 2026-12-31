@@ -17,7 +17,7 @@ npx expo start
 - [x] Status filter
 - [x] Book details screen
 - [x] Add and edit a book
-- [ ] Cover photo from the camera or gallery
+- [x] Cover photo from the camera or gallery, with the camera permission asked on tap, a refusal handled, and the photo saved on the device
 - [ ] Login
 - [x] Tabs for Books and Profile
 - [x] Book form for adding and editing, with validation and keyboard handling
@@ -27,10 +27,11 @@ npx expo start
 - [x] Loading spinner while the saved books are read, long press to delete
 - [x] Global store with Zustand: every screen reads the same books, and changes show everywhere at once
 - [x] Data saved on the device: books are kept with Zustand persist and AsyncStorage and survive a restart, with a reset button on the About screen
+- [x] Haptic feedback: the phone vibrates when a book is saved or the form has errors
 
 ## Form plan
 
-The add and edit form for a book. The id, the date added and the date updated are filled in by the app, and the cover photo comes later with the camera, so they are not in the form.
+The add and edit form for a book. The id, the date added and the date updated are filled in by the app, so they are not in the form. The cover photo is optional and has no rule; it is described under "Device feature".
 
 | Field      | Input                                       | Keyboard                          | Rule                                                      |
 | ---------- | ------------------------------------------- | --------------------------------- | --------------------------------------------------------- |
@@ -64,7 +65,7 @@ The books store is saved on the device with Zustand's `persist` and AsyncStorage
 
 | State                        | Saved?  | Why                                                                                     |
 | ---------------------------- | ------- | --------------------------------------------------------------------------------------- |
-| `books`                      | **Yes** | The user's own data: every book they added, with its status, rating and note            |
+| `books`                      | **Yes** | The user's own data: every book they added, with its status, rating, note and photo     |
 | `hydrated`                   | No      | A loading flag: it must start as `false` on every start, until the saved books are read |
 | `status`                     | No      | Removed: there is no server to load from, `hydrated` replaces it                        |
 | `refreshing`                 | No      | A loading flag, and pull to refresh is removed with the fake server                     |
