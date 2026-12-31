@@ -45,7 +45,7 @@ export default function BookCard({
       ]}
     >
       <View>
-        <Image source={{ uri: book.coverUrl }} style={styles.photo} />
+        <Image source={{ uri: book.photoUri ?? book.coverUrl }} style={styles.photo} />
         <StatusPill status={book.status} style={styles.badge} />
       </View>
 

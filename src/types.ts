@@ -7,6 +7,7 @@ export type Book = {
   status: BookStatus;
   rating: number;
   coverUrl: string;
+  photoUri?: string;
   note?: string;
   addedAt: string;
   updatedAt: string;
@@ -19,6 +20,7 @@ export type BookFormValues = {
   status: BookStatus | null;
   hasNote: boolean;
   note: string;
+  photoUri?: string;
 };
 
 export const statusLabels: Record<BookStatus, string> = {

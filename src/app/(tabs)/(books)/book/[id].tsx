@@ -67,7 +67,7 @@ export default function BookDetailsScreen() {
           ),
         }}
       />
-      <Image source={{ uri: book.coverUrl }} style={styles.photo} />
+      <Image source={{ uri: book.photoUri ?? book.coverUrl }} style={styles.photo} />
 
       <View>
         <Text style={[styles.title, { color: theme.text }]}>{book.title}</Text>
